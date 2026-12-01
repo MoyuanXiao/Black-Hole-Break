@@ -49,6 +49,10 @@ option(CATIME_WARNINGS_AS_ERRORS "Treat warnings as errors" OFF)
 option(CATIME_ENABLE_ASAN "Enable AddressSanitizer for analyzer builds" OFF)
 option(CATIME_ENABLE_MSVC_ANALYZE "Enable MSVC static analysis" OFF)
 option(CATIME_ENABLE_BINARY_HARDENING "Enable Win32 binary hardening flags" ON)
+option(CATIME_FORCE_ANALYTIC_BLACKHOLE "Always use the analytic black-hole shader" OFF)
+if(CATIME_FORCE_ANALYTIC_BLACKHOLE)
+    add_compile_definitions(CATIME_FORCE_ANALYTIC_BLACKHOLE=1)
+endif()
 set(CATIME_RELEASE_OPTIMIZATION "-Os" CACHE STRING
     "GNU/Clang optimization level for Release builds (-Os or -Oz)"
 )

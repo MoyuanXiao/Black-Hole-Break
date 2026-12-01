@@ -20,9 +20,9 @@ Download **BlackHoleBreak.exe** from this repository's Release:
 
 [https://github.com/MoyuanXiao/Black-Hole-Break/releases/latest](https://github.com/MoyuanXiao/Black-Hole-Break/releases/latest)
 
-The current Release is a GPU/D3D11 build of about 3.4 MB (3,485,027 bytes). Run the executable directly. It does not need an installer.
+The current Release, v1.6.3, is a geodesic D3D11 build of about 1.18 MB (1,184,184 bytes). Run the executable directly. It does not need an installer. The effect still needs a D3D11 GPU.
 
-That published build was produced on 2026-11-06, before this source tree was rebranded. Some text inside that executable may still say Catime, and that build still keeps its files under `%LOCALAPPDATA%\Catime`. A later rebuild from this source will present Black Hole Break and use `%LOCALAPPDATA%\BlackHoleBreak`.
+That published build was produced on 2026-11-23 from the Catime-named tree. A full rebrand rebuild was not done: text inside the executable still says Catime, its version resource still reads 1.6.2, and it still keeps its files under `%LOCALAPPDATA%\Catime`. A later rebuild from this source will present Black Hole Break and use `%LOCALAPPDATA%\BlackHoleBreak`. v1.6.2, the 2026-11-06 GPU build of 3,485,027 bytes, remains available.
 
 ## The black hole
 
@@ -54,7 +54,7 @@ A portable `BlackHoleBreak.exe` does not create a desktop shortcut. `BlackHoleBr
 
 Remote images referenced by Markdown or plugin content are cached under `%TEMP%\BlackHoleBreak\images`. An ordinary timer session does not use that cache.
 
-Delete `%LOCALAPPDATA%\BlackHoleBreak` to remove the program's files. The 2026-11-06 Release still uses `%LOCALAPPDATA%\Catime` for the same files (`config.ini`, `resources`, and `Catime_Logs.log`).
+Delete `%LOCALAPPDATA%\BlackHoleBreak` to remove files written by a rebuild from this source. The published v1.6.3 executable, like the 2026-11-06 Release, still uses `%LOCALAPPDATA%\Catime` for those files (`config.ini`, `resources`, and `Catime_Logs.log`).
 
 ## Build
 
@@ -89,6 +89,6 @@ Black Hole Break is a derivative of [Catime](https://github.com/vladelaina/Catim
 
 Copyright © 2025-2026 vladelaina. Modifications for the black-hole overlay and this rebrand © 2026 MoyuanXiao.
 
-The black-hole shader adapts work from [blackhole-timer](https://github.com/cabbagehao/blackhole-timer) and [ghostty-blackhole](https://github.com/s0xDk/ghostty-blackhole), under the MIT license, with credit to Eric Bruneton's Black Hole Shader. Font licenses are noted in `asset/font/MIT/LICENSE` and `asset/font/SIL/SIL Open Font License.txt`, and the OFL fonts under `asset/font/OFL/` keep their SIL Open Font License terms.
+The black-hole shader adapts work from [blackhole-timer](https://github.com/cabbagehao/blackhole-timer) and [ghostty-blackhole](https://github.com/s0xDk/ghostty-blackhole), under the MIT license, with credit to Eric Bruneton's Black Hole Shader. The geodesic modules in `include/blackhole_geodesic_*.h` adapt bounded Schwarzschild ray integration from [XboxNahida/ghostty-blackhole-main](https://github.com/XboxNahida/ghostty-blackhole-main) (`shaders/blackhole.hlsl` and `shaders/blackhole_preview.glsl`), still under the MIT license and still crediting Eric Bruneton. Font licenses are noted in `asset/font/MIT/LICENSE` and `asset/font/SIL/SIL Open Font License.txt`, and the OFL fonts under `asset/font/OFL/` keep their SIL Open Font License terms.
 
 The application icon still embedded in this source, and in the current executable, is the upstream icon by 猫屋敷梨梨Official. That artwork is not Black Hole Break's logo, and it may not be used commercially without authorization from the artist. A replacement icon is pending.
