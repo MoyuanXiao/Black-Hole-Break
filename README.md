@@ -2,9 +2,15 @@
 
 **一款极轻量化的桌面番茄钟。计时结束后，屏幕会出现震撼的黑洞特效。黑洞卷曲吞噬一切。**
 
+上一段是上一版黑洞特效，下一段是这次优化后的视觉效果。
+
 ![Black Hole Break preview](docs/black_hole_effect_demo.webp)
 
 https://github.com/user-attachments/assets/cb64d24a-d9dd-43cc-88cb-68a08df8c974
+
+![Black Hole Break preview](docs/black_hole_effect_demo.gif)
+
+https://github.com/user-attachments/assets/ac653b8c-362a-43a4-8de7-39d881e8a5af
 
 如果这个项目对你有用，请点亮星标，这对我非常重要。
 
