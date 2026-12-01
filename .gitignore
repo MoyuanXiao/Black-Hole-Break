@@ -33,3 +33,6 @@ output/
 # Project documentation
 CLAUDE.md
 .reference
+
+# Local backdrop for black-hole screenshots
+blackhole-backdrop.md

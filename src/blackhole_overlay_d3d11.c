@@ -9,7 +9,8 @@
 #include <dxgi.h>
 
 #include "blackhole_overlay_internal.h"
-#include "blackhole_overlay_shader.h"
+#include "blackhole_overlay_shader_compiler.h"
+#include "log.h"
 
 #include <string.h>
 
@@ -29,6 +30,7 @@ typedef struct {
     ID3D11SamplerState* sampler;
     ID3D11Buffer* constants;
     unsigned int seed;
+    BOOL traced;
 } BlackHoleRenderer;
 
 typedef struct {
@@ -68,36 +70,14 @@ static void ReleaseRenderer(BlackHoleRenderer* renderer) {
     free(renderer);
 }
 
-static BOOL CompileShader(const char* entry, const char* target, ID3DBlob** blob) {
-    ID3DBlob* errors = NULL;
-    char shader[sizeof(kBlackHoleShaderPart1) + sizeof(kBlackHoleShaderPart2) +
-                sizeof(kBlackHoleShaderPart3) - 2];
-    memcpy(shader, kBlackHoleShaderPart1, sizeof(kBlackHoleShaderPart1) - 1);
-    memcpy(shader + sizeof(kBlackHoleShaderPart1) - 1,
-        kBlackHoleShaderPart2, sizeof(kBlackHoleShaderPart2) - 1);
-    memcpy(shader + sizeof(kBlackHoleShaderPart1) + sizeof(kBlackHoleShaderPart2) - 2,
-        kBlackHoleShaderPart3, sizeof(kBlackHoleShaderPart3));
-    HRESULT result = D3DCompile(shader, sizeof(shader) - 1,
-        NULL, NULL, NULL, entry, target, D3DCOMPILE_OPTIMIZATION_LEVEL3, 0,
-        blob, &errors);
-    if (errors) ID3D10Blob_Release(errors);
-    return SUCCEEDED(result) && *blob;
-}
-
-static BOOL CreateShaders(BlackHoleRenderer* renderer) {
-    ID3DBlob* vertex = NULL;
-    ID3DBlob* pixel = NULL;
-    BOOL success = CompileShader("VSMain", "vs_4_0", &vertex) &&
-        CompileShader("PSMain", "ps_4_0", &pixel) &&
-        SUCCEEDED(ID3D11Device_CreateVertexShader(renderer->device,
-            ID3D10Blob_GetBufferPointer(vertex), ID3D10Blob_GetBufferSize(vertex),
-            NULL, &renderer->vertexShader)) &&
-        SUCCEEDED(ID3D11Device_CreatePixelShader(renderer->device,
-            ID3D10Blob_GetBufferPointer(pixel), ID3D10Blob_GetBufferSize(pixel),
-            NULL, &renderer->pixelShader));
-    if (vertex) ID3D10Blob_Release(vertex);
-    if (pixel) ID3D10Blob_Release(pixel);
-    return success;
+static BOOL CreateShaders(BlackHoleRenderer* renderer, BOOL hardware) {
+    renderer->traced = BlackHoleOverlay_CreateShaders(renderer->device, hardware,
+        &renderer->vertexShader, &renderer->pixelShader);
+    if (renderer->traced) return TRUE;
+    LOG_WARNING("Black-hole %s shader unavailable; using analytic fallback",
+                hardware ? "geodesic" : "hardware");
+    return BlackHoleOverlay_CreateShaders(renderer->device, FALSE,
+        &renderer->vertexShader, &renderer->pixelShader);
 }
 
 static BOOL CreateSnapshotTexture(BlackHoleSession* session,
@@ -128,24 +108,38 @@ BOOL BlackHoleOverlay_CreateRenderer(BlackHoleSession* session) {
     D3D_FEATURE_LEVEL levels[] = { D3D_FEATURE_LEVEL_11_0, D3D_FEATURE_LEVEL_10_1,
                                    D3D_FEATURE_LEVEL_10_0 };
     D3D_FEATURE_LEVEL selected;
+#ifdef CATIME_FORCE_ANALYTIC_BLACKHOLE
+    BOOL hardware = FALSE;
+#else
+    BOOL hardware = TRUE;
+#endif
     HRESULT result = renderer ? D3D11CreateDevice(NULL, D3D_DRIVER_TYPE_HARDWARE,
         NULL, D3D11_CREATE_DEVICE_BGRA_SUPPORT, levels, _countof(levels),
         D3D11_SDK_VERSION, &renderer->device, &selected, &renderer->context) : E_OUTOFMEMORY;
-    if (FAILED(result)) result = renderer ? D3D11CreateDevice(NULL, D3D_DRIVER_TYPE_WARP,
-        NULL, D3D11_CREATE_DEVICE_BGRA_SUPPORT, levels, _countof(levels),
-        D3D11_SDK_VERSION, &renderer->device, &selected, &renderer->context) : E_OUTOFMEMORY;
+    if (FAILED(result)) {
+        hardware = FALSE;
+        result = renderer ? D3D11CreateDevice(NULL, D3D_DRIVER_TYPE_WARP,
+            NULL, D3D11_CREATE_DEVICE_BGRA_SUPPORT, levels, _countof(levels),
+            D3D11_SDK_VERSION, &renderer->device, &selected, &renderer->context) : E_OUTOFMEMORY;
+    }
     IDXGIDevice* dxgiDevice = NULL;
     IDXGIAdapter* adapter = NULL;
     if (FAILED(result) || FAILED(ID3D11Device_QueryInterface(renderer->device,
         &IID_IDXGIDevice, (void**)&dxgiDevice)) ||
         FAILED(IDXGIDevice_GetAdapter(dxgiDevice, &adapter)) ||
         FAILED(IDXGIAdapter_GetParent(adapter, &IID_IDXGIFactory,
-            (void**)&renderer->factory)) || !CreateShaders(renderer) ||
+            (void**)&renderer->factory)) || !CreateShaders(renderer, hardware) ||
         !CreateSnapshotTexture(session, renderer)) {
         if (adapter) IDXGIAdapter_Release(adapter);
         if (dxgiDevice) IDXGIDevice_Release(dxgiDevice);
         ReleaseRenderer(renderer);
         return FALSE;
+    }
+    DXGI_ADAPTER_DESC adapterInfo;
+    if (SUCCEEDED(IDXGIAdapter_GetDesc(adapter, &adapterInfo))) {
+        LOG_INFO("Black-hole renderer: %ls, %s, %S", adapterInfo.Description,
+            renderer->traced ? "bounded geodesic" : "analytic fallback",
+            hardware ? "hardware D3D11" : "software D3D11");
     }
     IDXGIAdapter_Release(adapter);
     IDXGIDevice_Release(dxgiDevice);

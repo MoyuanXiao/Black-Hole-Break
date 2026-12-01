@@ -1,9 +1,18 @@
 # Third-party notices
 
-The black-hole shader in `include/blackhole_overlay_shader.h` includes adaptations
-of the HLSL shader from [blackhole-timer](https://github.com/cabbagehao/blackhole-timer),
-itself derived from [ghostty-blackhole](https://github.com/s0xDk/ghostty-blackhole).
-The upstream shader credits Eric Bruneton's [Black Hole Shader](https://ebruneton.github.io/black_hole_shader/).
+The analytic black-hole shader in `include/blackhole_overlay_shader.h` includes
+adaptations of the HLSL shader from
+[blackhole-timer](https://github.com/cabbagehao/blackhole-timer), itself derived
+from [ghostty-blackhole](https://github.com/s0xDk/ghostty-blackhole).
+
+The `include/blackhole_geodesic_*.h` modules adapt the bounded Schwarzschild ray
+integration, disk crossing, temperature and Doppler shading, weak-field lensing,
+and smoothly interpolated disk looks from
+[XboxNahida/ghostty-blackhole-main](https://github.com/XboxNahida/ghostty-blackhole-main),
+specifically its `shaders/blackhole.hlsl` and `shaders/blackhole_preview.glsl`.
+The upstream shaders credit Eric Bruneton's
+[Black Hole Shader](https://ebruneton.github.io/black_hole_shader/).
+No third-party runtime libraries are included.
 
 ## MIT License
 
